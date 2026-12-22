@@ -12,5 +12,6 @@ dependencies = ["opencv-python-headless"]  # numpy, scipy and PyTorch already co
 Repository = "https://github.com/ianlebot/comfyui-view-projection"
 
 [tool.comfy]
+PublisherId = "ianlebot"
 DisplayName = "View Projection"
 requires-comfyui = ">=0.48.1"
