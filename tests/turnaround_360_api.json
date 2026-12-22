@@ -1,0 +1,817 @@
+{
+ "2": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "capybara_concept.png"
+  },
+  "_meta": {
+   "title": "Concept"
+  }
+ },
+ "3": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "3d/capybara.obj",
+   "viewport_state": {},
+   "width": 768,
+   "height": 768
+  },
+  "_meta": {
+   "title": "Mesh: turn it to match the concept"
+  }
+ },
+ "5": {
+  "class_type": "ViewProjectionLoadMeshWithBlender",
+  "inputs": {
+   "model_3d": [
+    "3",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Load Mesh with Blender"
+  }
+ },
+ "6": {
+  "class_type": "ViewProjectionLockViewerCamera",
+  "inputs": {
+   "saved_view": "{\"camera_info\": {\"position\": {\"x\": 1.453343, \"y\": 1.822355, \"z\": 9.724547}, \"target\": {\"x\": 0, \"y\": 0, \"z\": 0}, \"zoom\": 1, \"cameraType\": \"orthographic\", \"fov\": 35}, \"model_3d_info\": []}",
+   "camera_info": [
+    "3",
+    2
+   ],
+   "model_3d_info": [
+    "3",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Lock Viewer Camera"
+  }
+ },
+ "7": {
+  "class_type": "ViewProjectionFitCameraToMesh",
+  "inputs": {
+   "margin": 1.12,
+   "room_to_turn": true,
+   "aspect": 1.0,
+   "mesh": [
+    "5",
+    0
+   ],
+   "camera_info": [
+    "6",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Fit Camera to Mesh"
+  }
+ },
+ "8": {
+  "class_type": "ViewProjectionRenderWireframe",
+  "inputs": {
+   "width": 1024,
+   "height": 1024,
+   "line_width": 1.25,
+   "surface": "#b3bfbf",
+   "line": "#000000",
+   "background": "#ffffff",
+   "mesh": [
+    "5",
+    0
+   ],
+   "camera_info": [
+    "7",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Render Wireframe"
+  }
+ },
+ "9": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "8",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Preview: locked view"
+  }
+ },
+ "11": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_edit_2511_bf16.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "Load Diffusion Model"
+  }
+ },
+ "12": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "handpainted_single_view_qwen_edit_2511.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "11",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Hand-painted LoRA"
+  }
+ },
+ "13": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "Qwen-Image-Lightning-4steps-V2.0-bf16.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "12",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Lightning LoRA (4 steps)"
+  }
+ },
+ "14": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 3.1,
+   "sampling": "flow",
+   "model": [
+    "13",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ModelSamplingAuraFlow"
+  }
+ },
+ "15": {
+  "class_type": "CFGNorm",
+  "inputs": {
+   "strength": 1.0,
+   "pre_cfg": false,
+   "model": [
+    "14",
+    0
+   ]
+  },
+  "_meta": {
+   "title": null
+  }
+ },
+ "16": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Load CLIP"
+  }
+ },
+ "17": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  },
+  "_meta": {
+   "title": "Load VAE"
+  }
+ },
+ "19": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "prompt": "hndpnt, put the illustration onto the 3D model.",
+   "clip": [
+    "16",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ],
+   "image1": [
+    "8",
+    0
+   ],
+   "image2": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Prompt"
+  }
+ },
+ "20": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "prompt": "",
+   "clip": [
+    "16",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ],
+   "image1": [
+    "8",
+    0
+   ],
+   "image2": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Negative prompt (only used when cfg > 1)"
+  }
+ },
+ "21": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "8",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Sets the output size"
+  }
+ },
+ "22": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 314843624965572,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "15",
+    0
+   ],
+   "positive": [
+    "19",
+    0
+   ],
+   "negative": [
+    "20",
+    0
+   ],
+   "latent_image": [
+    "21",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "KSampler"
+  }
+ },
+ "23": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "22",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAE Decode"
+  }
+ },
+ "24": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "23",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Preview: painted view"
+  }
+ },
+ "31": {
+  "class_type": "CreateCameraOrbit",
+  "inputs": {
+   "count": 4,
+   "yaw": 360.0,
+   "pitch": 0.0,
+   "poles": "none",
+   "camera_info": [
+    "7",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "4 quarters"
+  }
+ },
+ "32": {
+  "class_type": "CreateCameraOrbit",
+  "inputs": {
+   "count": 31,
+   "yaw": 87.0,
+   "pitch": 0.0,
+   "poles": "none",
+   "camera_info": [
+    "31",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "31 cameras in each quarter"
+  }
+ },
+ "33": {
+  "class_type": "ViewProjectionRenderWireframe",
+  "inputs": {
+   "width": 768,
+   "height": 768,
+   "line_width": 0.47,
+   "surface": "#b3bfbf",
+   "line": "#000000",
+   "background": "#ffffff",
+   "mesh": [
+    "5",
+    0
+   ],
+   "camera_info": [
+    "32",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Control video"
+  }
+ },
+ "34": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "upscale_method": "lanczos",
+   "width": 768,
+   "height": 768,
+   "crop": "disabled",
+   "image": [
+    "23",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "First frame"
+  }
+ },
+ "36": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "Load Diffusion Model"
+  }
+ },
+ "37": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "36",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Turbo LoRA (8 steps)"
+  }
+ },
+ "38": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+   "type": "minimax",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Load CLIP"
+  }
+ },
+ "39": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+  },
+  "_meta": {
+   "title": "Load VAE"
+  }
+ },
+ "40": {
+  "class_type": "MiniMaxH3ReferenceToVideo",
+  "inputs": {
+   "prompt": "subject_definitions:\n<Subject 1> is the hand-painted stylized game asset in <Picture 1>: its colors, materials, painted highlights and shadows, brush strokes and surface details.\n<Picture 1> is the first frame of [Shot 1].\n<Video 1> is the source video: a grey wireframe render of the same 3D model making one full turn on a turntable. It defines the model's exact geometry, silhouette, scale, framing and camera motion.\n\nsummary:\n[video editing + keyframe completion] The target video is an edited version of <Video 1>. The same 3D model makes the same single turn, with identical geometry, silhouette, scale, framing and camera motion, but its grey wireframe surface is repainted as <Subject 1>, starting exactly from <Picture 1>, on a plain pure white background.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the hand-painted colors, materials and brushwork of <Picture 1> are kept on every side of the model.\n<Picture 1> ([Shot 1] first frame): fully_preserved - the video starts exactly on <Picture 1>.\n<Video 1> (geometry, silhouette, framing and camera motion): fully_preserved - every frame keeps the model's shape, outline, size, position and rotation from <Video 1>; only its grey wireframe surface is replaced.\n\ndetailed_description:\nThe target video is a clean turntable of a hand-painted, stylized game asset in the style of <Picture 1>, lit by soft, even, shadowless studio light on a plain pure white background.\n[Shot 1] The shot begins from <Picture 1>: <Subject 1> stands alone in the center of an empty pure white frame. The model turns slowly and steadily through one full rotation, exactly following the turn, silhouette and framing of <Video 1>; the camera stays locked, with no zoom, pan, tilt or cut. Every surface of <Subject 1> is painted like <Picture 1>, with the same palette, the same painted highlights and shadows, and the same soft, confident brush strokes. As the sides and the back come into view, they are painted in the same style and palette as the front, continuing the materials and details consistently all the way around. All forms stay smooth, continuous and rounded, with soft painted gradients: the polygon facets, the grid lines and the wireframe lines of <Video 1> never appear on the surface. The model keeps its exact shape and proportions in every frame and never deforms. The background stays plain pure white for the entire video: there is no floor, ground plane, horizon, room, landscape, props, cast shadow or reflection at any moment.\n\noverall_soundscape:\nSilence.\n\nnon_diegetic_music:\nN/A",
+   "width": 768,
+   "height": 768,
+   "length": 124,
+   "ref_image_size": "match",
+   "clip": [
+    "38",
+    0
+   ],
+   "vae": [
+    "39",
+    0
+   ],
+   "ref_images.ref_image_0": [
+    "34",
+    0
+   ],
+   "ref_videos.ref_video_0": [
+    "33",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "MiniMax H3 Reference to Video"
+  }
+ },
+ "41": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 647542127804906
+  },
+  "_meta": {
+   "title": null
+  }
+ },
+ "42": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "res_multistep"
+  },
+  "_meta": {
+   "title": null
+  }
+ },
+ "43": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "scheduler": "simple",
+   "steps": 8,
+   "denoise": 1.0,
+   "model": [
+    "36",
+    0
+   ]
+  },
+  "_meta": {
+   "title": null
+  }
+ },
+ "44": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "37",
+    0
+   ],
+   "conditioning": [
+    "40",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Basic Guider"
+  }
+ },
+ "45": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "41",
+    0
+   ],
+   "guider": [
+    "44",
+    0
+   ],
+   "sampler": [
+    "42",
+    0
+   ],
+   "sigmas": [
+    "43",
+    0
+   ],
+   "latent_image": [
+    "40",
+    1
+   ]
+  },
+  "_meta": {
+   "title": null
+  }
+ },
+ "46": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "45",
+    0
+   ],
+   "vae": [
+    "39",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAE Decode"
+  }
+ },
+ "47": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": 24.0,
+   "bit_depth": "auto",
+   "color_space": "sRGB",
+   "images": [
+    "46",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Create Video"
+  }
+ },
+ "48": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "turnaround/video",
+   "format": "auto",
+   "format.codec": "auto",
+   "video": [
+    "47",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Painted turn"
+  }
+ },
+ "51": {
+  "class_type": "ViewProjectionSelectViews",
+  "inputs": {
+   "count": 8,
+   "images": [
+    "46",
+    0
+   ],
+   "camera_info": [
+    "32",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Select Views"
+  }
+ },
+ "52": {
+  "class_type": "ViewProjectionMatchCamerasToImages",
+  "inputs": {
+   "search_degrees": 12.0,
+   "min_match": 0.9,
+   "mesh": [
+    "5",
+    0
+   ],
+   "images": [
+    "51",
+    0
+   ],
+   "camera_info": [
+    "51",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Match Cameras to Images"
+  }
+ },
+ "53": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "52",
+    3
+   ]
+  },
+  "_meta": {
+   "title": "Report"
+  }
+ },
+ "54": {
+  "class_type": "ViewProjectionAlignImagesToMesh",
+  "inputs": {
+   "mesh": [
+    "5",
+    0
+   ],
+   "images": [
+    "52",
+    0
+   ],
+   "camera_info": [
+    "52",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Align Images to Mesh"
+  }
+ },
+ "55": {
+  "class_type": "ViewProjectionMatchColorsBetweenViews",
+  "inputs": {
+   "mesh": [
+    "5",
+    0
+   ],
+   "images": [
+    "54",
+    0
+   ],
+   "camera_info": [
+    "52",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Match Colors Between Views"
+  }
+ },
+ "61": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "RealESRGAN_x4plus.safetensors"
+  },
+  "_meta": {
+   "title": "Load Upscale Model"
+  }
+ },
+ "62": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "61",
+    0
+   ],
+   "image": [
+    "55",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Upscale Image (using Model)"
+  }
+ },
+ "63": {
+  "class_type": "BakeTextureFromViews",
+  "inputs": {
+   "resolution": 0,
+   "blend_exponent": 4.0,
+   "fill_unseen": true,
+   "mesh": [
+    "5",
+    0
+   ],
+   "images": [
+    "62",
+    0
+   ],
+   "camera_info": [
+    "52",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Bake Texture From Views"
+  }
+ },
+ "71": {
+  "class_type": "ViewProjectionRenderUVMask",
+  "inputs": {
+   "resolution": 0,
+   "mesh": [
+    "5",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Render UV Mask"
+  }
+ },
+ "65": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "expand": 2,
+   "tapered_corners": true,
+   "mask": [
+    "71",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Two pixels more, so no edge is cut"
+  }
+ },
+ "66": {
+  "class_type": "InvertMask",
+  "inputs": {
+   "mask": [
+    "65",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Invert Mask"
+  }
+ },
+ "67": {
+  "class_type": "JoinImageWithAlpha",
+  "inputs": {
+   "image": [
+    "63",
+    0
+   ],
+   "alpha": [
+    "66",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Join Image with Alpha"
+  }
+ },
+ "68": {
+  "class_type": "ApplyTextureToMesh",
+  "inputs": {
+   "mesh": [
+    "5",
+    0
+   ],
+   "base_color": [
+    "63",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Apply Texture to Mesh"
+  }
+ },
+ "69": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "turnaround/texture",
+   "images": [
+    "67",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Result: transparent texture"
+  }
+ },
+ "70": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "filename_prefix": "turnaround/model",
+   "mesh": [
+    "68",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Result: textured model"
+  }
+ }
+}

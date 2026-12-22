@@ -1,0 +1,510 @@
+{
+ "2": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "capybara_concept.png"
+  },
+  "_meta": {
+   "title": "Concept"
+  }
+ },
+ "3": {
+  "class_type": "Load3DAdvanced",
+  "inputs": {
+   "model_file": "3d/capybara.obj",
+   "viewport_state": {},
+   "width": 768,
+   "height": 768
+  },
+  "_meta": {
+   "title": "Mesh: turn it to match the concept"
+  }
+ },
+ "5": {
+  "class_type": "ViewProjectionLoadMeshWithBlender",
+  "inputs": {
+   "model_3d": [
+    "3",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Load Mesh with Blender"
+  }
+ },
+ "6": {
+  "class_type": "ViewProjectionLockViewerCamera",
+  "inputs": {
+   "saved_view": "{\"camera_info\": {\"position\": {\"x\": 1.453343, \"y\": 1.822355, \"z\": 9.724547}, \"target\": {\"x\": 0, \"y\": 0, \"z\": 0}, \"zoom\": 1, \"cameraType\": \"orthographic\", \"fov\": 35}, \"model_3d_info\": []}",
+   "camera_info": [
+    "3",
+    2
+   ],
+   "model_3d_info": [
+    "3",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Lock Viewer Camera"
+  }
+ },
+ "7": {
+  "class_type": "ViewProjectionFitCameraToMesh",
+  "inputs": {
+   "margin": 1.08,
+   "room_to_turn": false,
+   "aspect": 1.0,
+   "mesh": [
+    "5",
+    0
+   ],
+   "camera_info": [
+    "6",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Fit Camera to Mesh"
+  }
+ },
+ "8": {
+  "class_type": "ViewProjectionRenderWireframe",
+  "inputs": {
+   "width": 1024,
+   "height": 1024,
+   "line_width": 1.25,
+   "surface": "#b3bfbf",
+   "line": "#000000",
+   "background": "#ffffff",
+   "mesh": [
+    "5",
+    0
+   ],
+   "camera_info": [
+    "7",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Render Wireframe"
+  }
+ },
+ "9": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "8",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Preview: locked view"
+  }
+ },
+ "11": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_edit_2511_bf16.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "Load Diffusion Model"
+  }
+ },
+ "12": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "handpainted_single_view_qwen_edit_2511.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "11",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Hand-painted LoRA"
+  }
+ },
+ "13": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "Qwen-Image-Lightning-4steps-V2.0-bf16.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "12",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Lightning LoRA (4 steps)"
+  }
+ },
+ "14": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 3.1,
+   "sampling": "flow",
+   "model": [
+    "13",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ModelSamplingAuraFlow"
+  }
+ },
+ "15": {
+  "class_type": "CFGNorm",
+  "inputs": {
+   "strength": 1.0,
+   "pre_cfg": false,
+   "model": [
+    "14",
+    0
+   ]
+  },
+  "_meta": {
+   "title": null
+  }
+ },
+ "16": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Load CLIP"
+  }
+ },
+ "17": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  },
+  "_meta": {
+   "title": "Load VAE"
+  }
+ },
+ "19": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "prompt": "hndpnt, put the illustration onto the 3D model.",
+   "clip": [
+    "16",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ],
+   "image1": [
+    "8",
+    0
+   ],
+   "image2": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Prompt"
+  }
+ },
+ "20": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "prompt": "",
+   "clip": [
+    "16",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ],
+   "image1": [
+    "8",
+    0
+   ],
+   "image2": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Negative prompt (only used when cfg > 1)"
+  }
+ },
+ "21": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "8",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Sets the output size"
+  }
+ },
+ "22": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 314843624965572,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "15",
+    0
+   ],
+   "positive": [
+    "19",
+    0
+   ],
+   "negative": [
+    "20",
+    0
+   ],
+   "latent_image": [
+    "21",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "KSampler"
+  }
+ },
+ "23": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "22",
+    0
+   ],
+   "vae": [
+    "17",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAE Decode"
+  }
+ },
+ "24": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "23",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Preview: painted view"
+  }
+ },
+ "25": {
+  "class_type": "ViewProjectionCleanImageEdges",
+  "inputs": {
+   "trim": 3,
+   "bleed": 12,
+   "images": [
+    "23",
+    0
+   ],
+   "mask": [
+    "8",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Clean Image Edges"
+  }
+ },
+ "61": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "RealESRGAN_x4plus.safetensors"
+  },
+  "_meta": {
+   "title": "Load Upscale Model"
+  }
+ },
+ "62": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "61",
+    0
+   ],
+   "image": [
+    "25",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Upscale Image (using Model)"
+  }
+ },
+ "63": {
+  "class_type": "BakeTextureFromViews",
+  "inputs": {
+   "resolution": 0,
+   "blend_exponent": 4.0,
+   "fill_unseen": true,
+   "mesh": [
+    "5",
+    0
+   ],
+   "images": [
+    "62",
+    0
+   ],
+   "camera_info": [
+    "7",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Bake Texture From Views"
+  }
+ },
+ "71": {
+  "class_type": "ViewProjectionRenderUVMask",
+  "inputs": {
+   "resolution": 0,
+   "mesh": [
+    "5",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Render UV Mask"
+  }
+ },
+ "64": {
+  "class_type": "ThresholdMask",
+  "inputs": {
+   "value": 0.0,
+   "mask": [
+    "63",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "What the view saw"
+  }
+ },
+ "72": {
+  "class_type": "MaskComposite",
+  "inputs": {
+   "x": 0,
+   "y": 0,
+   "operation": "and",
+   "destination": [
+    "71",
+    0
+   ],
+   "source": [
+    "64",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Only inside the UVs"
+  }
+ },
+ "65": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "expand": 2,
+   "tapered_corners": true,
+   "mask": [
+    "72",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Two pixels more, so no edge is cut"
+  }
+ },
+ "66": {
+  "class_type": "InvertMask",
+  "inputs": {
+   "mask": [
+    "65",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Invert Mask"
+  }
+ },
+ "67": {
+  "class_type": "JoinImageWithAlpha",
+  "inputs": {
+   "image": [
+    "63",
+    0
+   ],
+   "alpha": [
+    "66",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Join Image with Alpha"
+  }
+ },
+ "68": {
+  "class_type": "ApplyTextureToMesh",
+  "inputs": {
+   "mesh": [
+    "5",
+    0
+   ],
+   "base_color": [
+    "63",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Apply Texture to Mesh"
+  }
+ },
+ "69": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "single_view/texture",
+   "images": [
+    "67",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Result: transparent texture"
+  }
+ },
+ "70": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "filename_prefix": "single_view/model",
+   "mesh": [
+    "68",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Result: textured model"
+  }
+ }
+}
