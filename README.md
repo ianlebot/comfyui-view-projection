@@ -33,7 +33,7 @@ Everything else is native: Load 3D, Get 3D Components, Create Camera Orbit, **Ba
 
 - **ComfyUI.** Built on 0.48.1, on Windows. Older versions may miss some of the 3D nodes.
 - **OpenCV,** only for Match Cameras to Images and Align Images to Mesh. It's the only extra Python package.
-- **[Blender](https://www.blender.org/download/),** only for Load Mesh with Blender. You never have to open it. If it isn't found by itself, set it in **Settings > View Projection > Blender path**. Without Blender, use Get 3D Components: it reads OBJ and GLB, and the wireframe shows triangles.
+- **[Blender](https://www.blender.org/download/),** only for Load Mesh with Blender. You never have to open it. If it isn't found by itself, set the `BLENDER_PATH` environment variable to its executable and restart ComfyUI. Without Blender, use Get 3D Components: it reads OBJ and GLB, and the wireframe shows triangles.
 
 ### Install
 

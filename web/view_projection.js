@@ -1,4 +1,4 @@
-// The Lock view / Unlock buttons of Lock Viewer Camera, and the Blender path as a ComfyUI setting.
+// The Lock view / Unlock buttons of Lock Viewer Camera.
 import { app } from "../../scripts/app.js";
 
 const VIEW_WIDGETS = ["viewport_state", "image"]; // where the 3D viewers keep their camera
@@ -19,16 +19,6 @@ async function readView(viewer) {
 
 app.registerExtension({
   name: "view_projection.lock_viewer_camera",
-  settings: [
-    {
-      id: "ViewProjection.BlenderPath",
-      category: ["View Projection", "Blender", "Path"],
-      name: "Blender path",
-      tooltip: "Full path to the Blender executable. Leave it empty to find it automatically.",
-      type: "text",
-      defaultValue: "",
-    },
-  ],
   nodeCreated(node) {
     if (node.comfyClass !== "ViewProjectionLockViewerCamera") return;
     const toast = (severity, detail) => app.extensionManager.toast.add({ severity, summary: "Lock Viewer Camera", detail, life: 4000 });

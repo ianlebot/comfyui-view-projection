@@ -8,28 +8,21 @@ import subprocess
 import time
 
 import comfy.model_management
-import folder_paths
 
-SETTING = "ViewProjection.BlenderPath"  # registered in web/view_projection.js
-HELP = ("Install it from https://www.blender.org/download/ or set the path to its executable in "
-        "ComfyUI: Settings > View Projection > Blender path (or the BLENDER_PATH environment variable).")
+HELP = ("Install it from https://www.blender.org/download/ or set the BLENDER_PATH environment variable to its "
+        "executable and restart ComfyUI.")
 
 
 def configured_path():
-    """The path set by the user. It is a ComfyUI setting and not a node widget on purpose: a shared workflow should
-    not carry somebody's folders, and it must not be able to choose which program runs on your PC."""
-    settings = Path(folder_paths.get_user_directory()) / "default" / "comfy.settings.json"
-    try:
-        value = json.loads(settings.read_text(encoding="utf-8")).get(SETTING)
-    except (OSError, ValueError):
-        value = None
-    return (value or os.environ.get("BLENDER_PATH") or "").strip().strip('"')
+    """Only the person who starts ComfyUI can choose the program that runs. It is not a node widget or a ComfyUI setting
+    on purpose: a shared workflow, or anyone who can reach the server, could change those."""
+    return os.environ.get("BLENDER_PATH", "").strip().strip('"')
 
 
 def find_blender():
     chosen = configured_path()
     if chosen:
-        if Path(chosen).is_file():
+        if Path(chosen).is_file() and Path(chosen).stem.lower().startswith("blender"):
             return chosen
         raise FileNotFoundError(f'Blender path not found: "{chosen}". {HELP}')
     if shutil.which("blender"):

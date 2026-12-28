@@ -1,7 +1,7 @@
 [project]
 name = "view-projection"
 description = "Small nodes to paint a mesh from images: lock a view, render its wireframe, match video frames to cameras, and get images ready to project into its UVs."
-version = "1.0.0"
+version = "1.0.1"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
